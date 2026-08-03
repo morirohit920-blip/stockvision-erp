@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+{% call page_header('Invoices', 'All generated invoices') %}{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search invoices…', 'invTable', 'invoices.csv') }}
+  {% if sales %}
+  <div class="table-wrap">
+    <table class="table" id="invTable" data-enhance data-page-size="12">
+      <thead><tr><th>Invoice No</th><th>Date</th><th>Customer</th><th>Amount</th><th data-nosort>Actions</th></tr></thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td class="fw-medium">{{ s.invoice_no }}</td>
+          <td>{{ s.date.strftime('%d %b %Y') if s.date else '—' }}</td>
+          <td>{{ s.customer_name }}</td>
+          <td class="fw-semibold">{{ s.total|inr }}</td>
+          <td>
+            <a href="{{ url_for('sales.invoice_detail', sid=s._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye me-1"></i>View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('receipt', 'No invoices yet', 'Invoices are created automatically with each sale.', url_for('sales.new_sale'), 'New Sale') }}{% endif %}
+</div>
+{% endblock %}

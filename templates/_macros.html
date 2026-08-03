@@ -1,0 +1,41 @@
+{% macro table_toolbar(placeholder="Search…", export_id=None, export_name="export.csv") %}
+<div class="d-flex flex-wrap align-items-center gap-2 p-3 border-bottom" style="border-color:var(--sv-border)!important">
+  <div class="sv-search" style="max-width:280px">
+    <i class="bi bi-search"></i>
+    <input type="text" data-table-search placeholder="{{ placeholder }}">
+  </div>
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <span class="small text-muted" data-table-info></span>
+    {% if export_id %}
+    <button class="btn btn-outline-primary btn-sm" onclick="exportTableCSV('{{ export_id }}','{{ export_name }}')">
+      <i class="bi bi-download me-1"></i>Export
+    </button>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro table_footer() %}
+<div class="d-flex justify-content-end p-3 border-top" style="border-color:var(--sv-border)!important">
+  <ul class="pagination pagination-sm mb-0" data-table-pagination></ul>
+</div>
+{% endmacro %}
+
+{% macro empty(icon, title, text, link=None, link_text=None) %}
+<div class="empty-state">
+  <i class="bi bi-{{ icon }}"></i>
+  <h6 class="mt-3 mb-1">{{ title }}</h6>
+  <p class="small mb-3">{{ text }}</p>
+  {% if link %}<a href="{{ link }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>{{ link_text }}</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro page_header(title, subtitle=None) %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+  <div>
+    <h1 class="page-title mb-0">{{ title }}</h1>
+    {% if subtitle %}<div class="small text-muted">{{ subtitle }}</div>{% endif %}
+  </div>
+  <div>{{ caller() if caller }}</div>
+</div>
+{% endmacro %}

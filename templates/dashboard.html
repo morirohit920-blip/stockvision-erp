@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+  <div>
+    <h1 class="page-title mb-0">Dashboard</h1>
+    <div class="small text-muted">Welcome back — here's your business at a glance.</div>
+  </div>
+  <a href="{{ url_for('sales.new_sale') }}" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>New Sale</a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% set cards = [
+    ('Revenue', kpis.revenue|inr, 'currency-rupee', 'primary', '+12.4%', 'up'),
+    ('Profit', kpis.profit|inr, 'graph-up-arrow', 'success', '+8.1%', 'up'),
+    ('Inventory Value', kpis.inventory_value|inr, 'boxes', 'warning', '+3.2%', 'up'),
+    ('Products', kpis.products, 'box-seam', 'info', '+5', 'up'),
+    ('Low Stock', kpis.low_stock, 'exclamation-triangle', 'danger', 'Attention', 'down'),
+    ('Dead Stock', kpis.dead_stock, 'archive', 'secondary', 'Review', 'down'),
+    ('Pending Orders', kpis.pending_orders, 'hourglass-split', 'warning', 'Open', 'down'),
+    ('Forecast Accuracy', kpis.forecast_accuracy ~ '%', 'bullseye', 'success', '+1.5%', 'up'),
+  ] %}
+  {% for label, value, icon, color, trend, dir in cards %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="card kpi-card h-100"><div class="card-body d-flex align-items-center gap-3">
+      <div class="kpi-icon bg-{{ color }} bg-opacity-10 text-{{ color }}"><i class="bi bi-{{ icon }}"></i></div>
+      <div class="min-w-0">
+        <div class="kpi-value text-truncate">{{ value }}</div>
+        <div class="kpi-label">{{ label }}
+          <span class="ms-1 {{ 'trend-up' if dir == 'up' else 'trend-down' }}">
+            <i class="bi bi-arrow-{{ dir }}-right"></i> {{ trend }}
+          </span>
+        </div>
+      </div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Smart Command Center -->
+<div class="card glass mb-4">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <i class="bi bi-stars fs-4"></i>
+      <h5 class="mb-0 fw-semibold">Smart Command Center</h5>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-3 col-6 text-center">
+        <div class="kpi-value">{{ business_health }}<span class="fs-6">/100</span></div>
+        <div class="kpi-label">Business Health Score</div>
+        <div class="progress mt-2" style="height:6px;background:rgba(255,255,255,.25)">
+          <div class="progress-bar bg-white" style="width:{{ business_health }}%"></div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6 text-center">
+        <div class="kpi-value">{{ inventory_health }}<span class="fs-6">/100</span></div>
+        <div class="kpi-label">Inventory Health Score</div>
+        <div class="progress mt-2" style="height:6px;background:rgba(255,255,255,.25)">
+          <div class="progress-bar bg-white" style="width:{{ inventory_health }}%"></div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="kpi-label mb-2"><i class="bi bi-lightbulb me-1"></i>Business Suggestions</div>
+        <ul class="mb-0 small ps-3">
+          {% for s in suggestions[:4] %}<li class="mb-1">{{ s }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-graph-up me-2 text-primary"></i>Sales Trend (12 weeks)</span>
+        <a href="{{ url_for('analytics.sales') }}" class="small">View analytics →</a>
+      </div>
+      <div class="card-body"><canvas id="trendChart" height="110"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-trophy me-2 text-warning"></i>Top Selling Products</div>
+      <div class="card-body p-0">
+        {% if top_selling %}
+        <ul class="list-group list-group-flush">
+          {% for name, qty in top_selling %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span class="text-truncate">{{ loop.index }}. {{ name }}</span>
+            <span class="badge bg-soft-primary">{{ qty }} sold</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}{{ empty('bar-chart', 'No sales yet', 'Record your first sale to see top products.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Low Stock Alerts</div>
+      <div class="card-body p-0">
+        {% if low_stock_products %}
+        <ul class="list-group list-group-flush">
+          {% for p in low_stock_products %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{{ url_for('inventory.product_detail', pid=p._id) }}" class="text-decoration-none text-truncate">{{ p.name }}</a>
+            <span class="badge bg-soft-danger">{{ p.stock }} left</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}{{ empty('check-circle', 'All good', 'No products are low on stock.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-archive me-2 text-secondary"></i>Dead Stock Alerts</div>
+      <div class="card-body p-0">
+        {% if dead_stock_products %}
+        <ul class="list-group list-group-flush">
+          {% for p in dead_stock_products %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-truncate">{{ p.name }}</span>
+            <span class="badge bg-soft-secondary">{{ p.stock }} idle</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="p-3 small text-muted border-top" style="border-color:var(--sv-border)!important">
+          Total dead stock value: <strong>{{ dead_stock_value|inr }}</strong>
+        </div>
+        {% else %}{{ empty('check-circle', 'No dead stock', 'Every product has recent sales.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-arrow-repeat me-2 text-warning"></i>Reorder Recommendations</div>
+      <div class="card-body p-0">
+        {% if low_stock_products %}
+        <ul class="list-group list-group-flush">
+          {% for p in low_stock_products %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-truncate">{{ p.name }}</span>
+            <span class="badge bg-soft-warning">Reorder ~{{ p.reorder_level * 2 }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="p-3 border-top" style="border-color:var(--sv-border)!important">
+          <a class="small" href="{{ url_for('insights.reorder') }}">See all reorder suggestions →</a>
+        </div>
+        {% else %}{{ empty('check-circle', 'Nothing to reorder', 'Stock levels are healthy.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: {{ trend_labels|tojson }},
+    datasets: [{
+      label: 'Revenue', data: {{ trend_values|tojson }},
+      borderColor: '#F97316', backgroundColor: 'rgba(249,115,22,.12)',
+      fill: true, tension: .4, pointRadius: 3, pointBackgroundColor: '#F97316'
+    }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

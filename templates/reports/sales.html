@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Sales Report{% endblock %}
+{% block content %}
+{% call page_header('Sales Report', 'Total: ' ~ total|inr ~ ' (last ' ~ days ~ ' days)') %}
+  <form class="d-inline-flex gap-2">
+    <select name="days" class="form-select form-select-sm" onchange="this.form.submit()">
+      {% for d in [7, 30, 90, 365] %}
+      <option value="{{ d }}" {{ 'selected' if days == d }}>Last {{ d }} days</option>
+      {% endfor %}
+    </select>
+  </form>
+  <a href="?days={{ days }}&export=csv" class="btn btn-outline-primary"><i class="bi bi-file-earmark-excel me-1"></i>Excel (CSV)</a>
+  <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-file-earmark-pdf me-1"></i>PDF / Print</button>
+{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search…', 'repTable', 'sales_report.csv') }}
+  {% if sales %}
+  <div class="table-wrap">
+    <table class="table" id="repTable" data-enhance data-page-size="15">
+      <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th><th>Items</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td>{{ s.invoice_no }}</td>
+          <td>{{ s.date.strftime('%d %b %Y') if s.date else '—' }}</td>
+          <td>{{ s.customer_name }}</td>
+          <td>{{ s.payment_method }}</td>
+          <td>{{ s['items']|length }}</td>
+          <td class="fw-semibold">{{ s.total|inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('file-earmark-bar-graph', 'No sales in this period', 'Try a wider date range.') }}{% endif %}
+</div>
+{% endblock %}

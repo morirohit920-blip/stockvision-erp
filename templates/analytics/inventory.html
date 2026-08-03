@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Inventory Analytics{% endblock %}
+{% block content %}
+{% call page_header('Inventory Analytics', 'Stock composition and flow') %}{% endcall %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card"><div class="card-body">
+      <div class="kpi-label">Inventory Value</div><div class="kpi-value">{{ total_value|inr }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card"><div class="card-body">
+      <div class="kpi-label">Products</div><div class="kpi-value">{{ product_count }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-pie-chart me-2 text-primary"></i>Value by Category</div>
+    <div class="card-body"><canvas id="catChart" height="160"></canvas></div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-arrow-left-right me-2 text-primary"></i>Stock In vs Out (30 days)</div>
+    <div class="card-body"><canvas id="flowChart" height="120"></canvas></div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('catChart'), { type: 'doughnut',
+  data: { labels: {{ cat_labels|tojson }}, datasets: [{ data: {{ cat_values|tojson }}, backgroundColor: SV_COLORS, borderWidth: 0 }] },
+  options: { cutout: '55%' } });
+new Chart(document.getElementById('flowChart'), { type: 'bar',
+  data: { labels: {{ labels|tojson }},
+    datasets: [
+      { label: 'Stock In', data: {{ ins|tojson }}, backgroundColor: 'rgba(34,197,94,.7)', borderRadius: 4 },
+      { label: 'Stock Out', data: {{ outs|tojson }}, backgroundColor: 'rgba(249,115,22,.7)', borderRadius: 4 }
+    ] },
+  options: { scales: { x: { stacked: false }, y: { beginAtZero: true } } } });
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Sales History{% endblock %}
+{% block content %}
+{% call page_header('Sales History', sales|length ~ ' recent sales') %}
+  <a href="{{ url_for('sales.new_sale') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Sale</a>
+{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search sales…', 'salesTable', 'sales.csv') }}
+  {% if sales %}
+  <div class="table-wrap">
+    <table class="table" id="salesTable" data-enhance data-page-size="12">
+      <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th>Total</th><th data-nosort></th></tr></thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td class="fw-medium">{{ s.invoice_no }}</td>
+          <td>{{ s.date.strftime('%d %b %Y %H:%M') if s.date else '—' }}</td>
+          <td>{{ s.customer_name }}</td>
+          <td>{{ s['items']|length }}</td>
+          <td><span class="badge bg-soft-primary">{{ s.payment_method }}</span></td>
+          <td class="fw-semibold">{{ s.total|inr }}</td>
+          <td><a href="{{ url_for('sales.invoice_detail', sid=s._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('cart-x', 'No sales yet', 'Record your first sale to see it here.', url_for('sales.new_sale'), 'New Sale') }}{% endif %}
+</div>
+{% endblock %}

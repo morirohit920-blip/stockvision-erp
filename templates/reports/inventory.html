@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Inventory Report{% endblock %}
+{% block content %}
+{% call page_header('Inventory Report', 'Total inventory value: ' ~ total_value|inr) %}
+  <a href="?export=csv" class="btn btn-outline-primary"><i class="bi bi-file-earmark-excel me-1"></i>Excel (CSV)</a>
+  <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-file-earmark-pdf me-1"></i>PDF / Print</button>
+{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search…', 'repTable', 'inventory_report.csv') }}
+  {% if products %}
+  <div class="table-wrap">
+    <table class="table" id="repTable" data-enhance data-page-size="15">
+      <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Brand</th><th>Stock</th><th>Cost</th><th>Price</th><th>Value</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>{{ p.name }}</td><td>{{ p.sku or '—' }}</td><td>{{ p.category or '—' }}</td><td>{{ p.brand or '—' }}</td>
+          <td>{{ p.stock }}</td><td>{{ p.cost_price|inr }}</td><td>{{ p.sell_price|inr }}</td>
+          <td class="fw-semibold">{{ (p.stock * p.cost_price)|inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('file-earmark-bar-graph', 'No data', 'Add products to generate reports.') }}{% endif %}
+</div>
+{% endblock %}

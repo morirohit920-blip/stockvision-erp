@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Stock Levels{% endblock %}
+{% block content %}
+{% call page_header('Stock Levels', 'Live stock status across all products') %}{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search products…', 'stockTable', 'stock_levels.csv') }}
+  {% if products %}
+  <div class="table-wrap">
+    <table class="table" id="stockTable" data-enhance data-page-size="12">
+      <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Reorder Level</th><th>Status</th><th>Value</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><a href="{{ url_for('inventory.product_detail', pid=p._id) }}" class="text-decoration-none fw-medium">{{ p.name }}</a></td>
+          <td>{{ p.category or '—' }}</td>
+          <td>{{ p.stock }}</td>
+          <td>{{ p.reorder_level }}</td>
+          <td>
+            {% if p.status == 'out' %}<span class="badge bg-soft-danger">Out of Stock</span>
+            {% elif p.status == 'low' %}<span class="badge bg-soft-warning">Low Stock</span>
+            {% else %}<span class="badge bg-soft-success">Healthy</span>{% endif %}
+          </td>
+          <td>{{ (p.stock * p.cost_price)|inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('boxes', 'No products', 'Add products to track stock levels.', url_for('inventory.add_product'), 'Add Product') }}{% endif %}
+</div>
+{% endblock %}

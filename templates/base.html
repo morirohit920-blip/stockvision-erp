@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · StockVision ERP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+  <script>
+    (function(){document.documentElement.setAttribute("data-theme",localStorage.getItem("sv-theme")||"light");})();
+  </script>
+</head>
+<body>
+<div class="sv-app">
+  <aside class="sv-sidebar">
+    <div class="sv-brand">
+      <div class="logo"><i class="bi bi-boxes"></i></div>
+      <div>
+        <div class="name">StockVision <span style="color:var(--sv-primary)">ERP</span></div>
+        <div class="tag">Smart Inventory Intelligence</div>
+      </div>
+    </div>
+    <nav class="sv-nav">
+      <a class="nav-item {{ 'active' if request.endpoint == 'dashboard.index' }}" href="{{ url_for('dashboard.index') }}">
+        <i class="bi bi-speedometer2"></i><span class="nav-text">Dashboard</span>
+      </a>
+
+      <div class="nav-label">Operations</div>
+      {% set inv_active = request.blueprint == 'inventory' %}
+      <button class="nav-group-toggle" data-bs-toggle="collapse" data-bs-target="#navInventory" aria-expanded="{{ 'true' if inv_active else 'false' }}">
+        <i class="bi bi-box-seam"></i><span class="nav-text">Inventory</span><i class="bi bi-chevron-right chev"></i>
+      </button>
+      <div class="collapse nav-sub {{ 'show' if inv_active }}" id="navInventory">
+        <a class="nav-item {{ 'active' if request.endpoint == 'inventory.products' }}" href="{{ url_for('inventory.products') }}"><i class="bi bi-dot"></i><span class="nav-text">Products</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'inventory.categories' }}" href="{{ url_for('inventory.categories') }}"><i class="bi bi-dot"></i><span class="nav-text">Categories</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'inventory.brands' }}" href="{{ url_for('inventory.brands') }}"><i class="bi bi-dot"></i><span class="nav-text">Brands</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'inventory.stock_levels' }}" href="{{ url_for('inventory.stock_levels') }}"><i class="bi bi-dot"></i><span class="nav-text">Stock Levels</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'inventory.stock_movement' }}" href="{{ url_for('inventory.stock_movement') }}"><i class="bi bi-dot"></i><span class="nav-text">Stock Movement</span></a>
+      </div>
+
+      {% set sales_active = request.blueprint == 'sales' %}
+      <button class="nav-group-toggle" data-bs-toggle="collapse" data-bs-target="#navSales" aria-expanded="{{ 'true' if sales_active else 'false' }}">
+        <i class="bi bi-cart-check"></i><span class="nav-text">Sales</span><i class="bi bi-chevron-right chev"></i>
+      </button>
+      <div class="collapse nav-sub {{ 'show' if sales_active }}" id="navSales">
+        <a class="nav-item {{ 'active' if request.endpoint == 'sales.new_sale' }}" href="{{ url_for('sales.new_sale') }}"><i class="bi bi-dot"></i><span class="nav-text">New Sale</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'sales.history' }}" href="{{ url_for('sales.history') }}"><i class="bi bi-dot"></i><span class="nav-text">Sales History</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint in ['sales.invoices', 'sales.invoice_detail'] }}" href="{{ url_for('sales.invoices') }}"><i class="bi bi-dot"></i><span class="nav-text">Invoices</span></a>
+      </div>
+
+      {% set pur_active = request.blueprint == 'purchases' %}
+      <button class="nav-group-toggle" data-bs-toggle="collapse" data-bs-target="#navPurchases" aria-expanded="{{ 'true' if pur_active else 'false' }}">
+        <i class="bi bi-bag-plus"></i><span class="nav-text">Purchases</span><i class="bi bi-chevron-right chev"></i>
+      </button>
+      <div class="collapse nav-sub {{ 'show' if pur_active }}" id="navPurchases">
+        <a class="nav-item {{ 'active' if request.endpoint == 'purchases.new_purchase' }}" href="{{ url_for('purchases.new_purchase') }}"><i class="bi bi-dot"></i><span class="nav-text">New Purchase</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'purchases.history' }}" href="{{ url_for('purchases.history') }}"><i class="bi bi-dot"></i><span class="nav-text">Purchase History</span></a>
+      </div>
+
+      <a class="nav-item {{ 'active' if request.endpoint and 'customer' in request.endpoint }}" href="{{ url_for('partners.customers') }}">
+        <i class="bi bi-people"></i><span class="nav-text">Customers</span>
+      </a>
+      <a class="nav-item {{ 'active' if request.endpoint and 'supplier' in request.endpoint }}" href="{{ url_for('partners.suppliers') }}">
+        <i class="bi bi-truck"></i><span class="nav-text">Suppliers</span>
+      </a>
+
+      <div class="nav-label">Intelligence</div>
+      {% set ins_active = request.blueprint == 'insights' %}
+      <button class="nav-group-toggle" data-bs-toggle="collapse" data-bs-target="#navInsights" aria-expanded="{{ 'true' if ins_active else 'false' }}">
+        <i class="bi bi-lightbulb"></i><span class="nav-text">Smart Insights</span><i class="bi bi-chevron-right chev"></i>
+      </button>
+      <div class="collapse nav-sub {{ 'show' if ins_active }}" id="navInsights">
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.forecast' }}" href="{{ url_for('insights.forecast') }}"><i class="bi bi-dot"></i><span class="nav-text">Demand Forecast</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.reorder' }}" href="{{ url_for('insights.reorder') }}"><i class="bi bi-dot"></i><span class="nav-text">Reorder Suggestions</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.health' }}" href="{{ url_for('insights.health') }}"><i class="bi bi-dot"></i><span class="nav-text">Inventory Health</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.dead_stock' }}" href="{{ url_for('insights.dead_stock') }}"><i class="bi bi-dot"></i><span class="nav-text">Dead Stock</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.overstock' }}" href="{{ url_for('insights.overstock') }}"><i class="bi bi-dot"></i><span class="nav-text">Overstock</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.abc' }}" href="{{ url_for('insights.abc') }}"><i class="bi bi-dot"></i><span class="nav-text">ABC Analysis</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.seasonal' }}" href="{{ url_for('insights.seasonal') }}"><i class="bi bi-dot"></i><span class="nav-text">Seasonal Trends</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'insights.suggestions' }}" href="{{ url_for('insights.suggestions') }}"><i class="bi bi-dot"></i><span class="nav-text">Business Suggestions</span></a>
+      </div>
+
+      {% set ana_active = request.blueprint == 'analytics' %}
+      <button class="nav-group-toggle" data-bs-toggle="collapse" data-bs-target="#navAnalytics" aria-expanded="{{ 'true' if ana_active else 'false' }}">
+        <i class="bi bi-graph-up"></i><span class="nav-text">Analytics</span><i class="bi bi-chevron-right chev"></i>
+      </button>
+      <div class="collapse nav-sub {{ 'show' if ana_active }}" id="navAnalytics">
+        <a class="nav-item {{ 'active' if request.endpoint == 'analytics.sales' }}" href="{{ url_for('analytics.sales') }}"><i class="bi bi-dot"></i><span class="nav-text">Sales Analytics</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'analytics.profit' }}" href="{{ url_for('analytics.profit') }}"><i class="bi bi-dot"></i><span class="nav-text">Profit Analytics</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'analytics.inventory' }}" href="{{ url_for('analytics.inventory') }}"><i class="bi bi-dot"></i><span class="nav-text">Inventory Analytics</span></a>
+      </div>
+
+      {% set rep_active = request.blueprint == 'reports' %}
+      <button class="nav-group-toggle" data-bs-toggle="collapse" data-bs-target="#navReports" aria-expanded="{{ 'true' if rep_active else 'false' }}">
+        <i class="bi bi-file-earmark-bar-graph"></i><span class="nav-text">Reports</span><i class="bi bi-chevron-right chev"></i>
+      </button>
+      <div class="collapse nav-sub {{ 'show' if rep_active }}" id="navReports">
+        <a class="nav-item {{ 'active' if request.endpoint == 'reports.inventory' }}" href="{{ url_for('reports.inventory') }}"><i class="bi bi-dot"></i><span class="nav-text">Inventory Reports</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'reports.sales' }}" href="{{ url_for('reports.sales') }}"><i class="bi bi-dot"></i><span class="nav-text">Sales Reports</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'reports.purchases' }}" href="{{ url_for('reports.purchases') }}"><i class="bi bi-dot"></i><span class="nav-text">Purchase Reports</span></a>
+        <a class="nav-item {{ 'active' if request.endpoint == 'reports.forecast' }}" href="{{ url_for('reports.forecast') }}"><i class="bi bi-dot"></i><span class="nav-text">Forecast Reports</span></a>
+      </div>
+
+      <div class="nav-label">System</div>
+      <a class="nav-item {{ 'active' if request.blueprint == 'notifications' }}" href="{{ url_for('notifications.index') }}">
+        <i class="bi bi-bell"></i><span class="nav-text">Notifications</span>
+      </a>
+      <a class="nav-item {{ 'active' if request.blueprint == 'settings' }}" href="{{ url_for('settings.index') }}">
+        <i class="bi bi-gear"></i><span class="nav-text">Settings</span>
+      </a>
+    </nav>
+  </aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="sv-main">
+    <header class="sv-topbar">
+      <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar"><i class="bi bi-list"></i></button>
+      <div class="sv-search d-none d-md-block">
+        <i class="bi bi-search"></i>
+        <input type="text" id="globalSearch" placeholder="Search products, customers, invoices…"
+               onkeydown="if(event.key==='Enter'){window.location='{{ url_for('inventory.products') }}?q='+encodeURIComponent(this.value)}">
+      </div>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <div class="dropdown">
+          <button class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center gap-1" data-bs-toggle="dropdown">
+            <i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline">Quick Action</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ url_for('inventory.add_product') }}"><i class="bi bi-box-seam me-2"></i>Add Product</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('sales.new_sale') }}"><i class="bi bi-cart-plus me-2"></i>New Sale</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('purchases.new_purchase') }}"><i class="bi bi-bag-plus me-2"></i>New Purchase</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('partners.add_customer') }}"><i class="bi bi-person-plus me-2"></i>Add Customer</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('partners.add_supplier') }}"><i class="bi bi-truck me-2"></i>Add Supplier</a></li>
+          </ul>
+        </div>
+        <a class="icon-btn" href="{{ url_for('notifications.index') }}" title="Notifications">
+          <i class="bi bi-bell"></i><span class="badge-dot"></span>
+        </a>
+        <button class="icon-btn" onclick="toggleTheme()" title="Toggle dark mode"><i class="bi bi-moon" id="themeIcon"></i></button>
+        <div class="dropdown">
+          <button class="btn p-0 border-0" data-bs-toggle="dropdown"><div class="avatar">SV</div></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">Signed in as Admin</span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ url_for('settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('settings.backup') }}"><i class="bi bi-cloud-download me-2"></i>Backup Data</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="sv-content fade-in">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }} me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

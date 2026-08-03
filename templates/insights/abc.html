@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}ABC Analysis{% endblock %}
+{% block content %}
+{% call page_header('ABC Analysis', 'Products classified by revenue contribution') %}{% endcall %}
+
+{% if rows %}
+<div class="row g-3 mb-3">
+  {% set meta = [('A', 'Top revenue drivers (~70%)', 'success'), ('B', 'Moderate contributors (~20%)', 'warning'), ('C', 'Low contributors (~10%)', 'secondary')] %}
+  {% for cls, desc, color in meta %}
+  <div class="col-md-4">
+    <div class="card kpi-card h-100"><div class="card-body d-flex align-items-center gap-3">
+      <div class="kpi-icon bg-{{ color }} bg-opacity-10 text-{{ color }} fw-bold">{{ cls }}</div>
+      <div><div class="kpi-value">{{ counts[cls] }}</div><div class="kpi-label">{{ desc }}</div></div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  {{ table_toolbar('Search…', 'abcTable', 'abc_analysis.csv') }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table" id="abcTable" data-enhance data-page-size="12">
+      <thead><tr><th>Product</th><th>Revenue</th><th>Revenue Share</th><th>Class</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('inventory.product_detail', pid=r.product._id) }}" class="text-decoration-none fw-medium">{{ r.product.name }}</a></td>
+          <td class="fw-semibold">{{ r.revenue|inr }}</td>
+          <td>{{ r.share }}%</td>
+          <td>
+            <span class="badge {{ 'bg-soft-success' if r.cls == 'A' else 'bg-soft-warning' if r.cls == 'B' else 'bg-soft-secondary' }}">Class {{ r.cls }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('diagram-3', 'Not enough data', 'ABC analysis appears after sales are recorded.') }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+{% call page_header(customer.name, 'Customer profile & analytics') %}
+  <a href="{{ url_for('partners.edit_customer', cid=customer._id) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+  <a href="{{ url_for('partners.customers') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+{% endcall %}
+
+<div class="row g-3 mb-3">
+  {% set stats = [
+    ('Total Spent', total_spent|inr, 'currency-rupee', 'primary'),
+    ('Orders', order_count, 'bag-check', 'success'),
+    ('Avg Order Value', avg_order|inr, 'graph-up', 'info'),
+    ('Loyalty Tier', tier, 'gem', 'warning'),
+  ] %}
+  {% for label, value, icon, color in stats %}
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body d-flex align-items-center gap-3">
+      <div class="kpi-icon bg-{{ color }} bg-opacity-10 text-{{ color }}"><i class="bi bi-{{ icon }}"></i></div>
+      <div><div class="kpi-value fs-5">{{ value }}</div><div class="kpi-label">{{ label }}</div></div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-person-vcard me-2 text-primary"></i>Contact Info</div>
+      <div class="card-body small">
+        <p class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{ customer.phone or 'No phone' }}</p>
+        <p class="mb-2"><i class="bi bi-envelope me-2 text-muted"></i>{{ customer.email or 'No email' }}</p>
+        <p class="mb-0"><i class="bi bi-geo-alt me-2 text-muted"></i>{{ customer.address or 'No address' }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Orders</div>
+      <div class="card-body p-0">
+        {% if sales %}
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Invoice</th><th>Date</th><th>Items</th><th>Total</th><th></th></tr></thead>
+          <tbody>
+            {% for s in sales %}
+            <tr>
+              <td>{{ s.invoice_no }}</td>
+              <td>{{ s.date.strftime('%d %b %Y') if s.date else '—' }}</td>
+              <td>{{ s['items']|length }}</td>
+              <td class="fw-semibold">{{ s.total|inr }}</td>
+              <td><a href="{{ url_for('sales.invoice_detail', sid=s._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}{{ empty('bag-x', 'No orders yet', 'Orders from this customer will appear here.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

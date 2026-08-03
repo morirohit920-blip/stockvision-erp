@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+{% call page_header('Customers', customers|length ~ ' customers') %}
+  <a href="{{ url_for('partners.add_customer') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add Customer</a>
+{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search customers…', 'custTable', 'customers.csv') }}
+  {% if customers %}
+  <div class="table-wrap">
+    <table class="table" id="custTable" data-enhance data-page-size="12">
+      <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Orders</th><th>Total Spent</th><th data-nosort>Actions</th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><a href="{{ url_for('partners.customer_detail', cid=c._id) }}" class="text-decoration-none fw-medium">{{ c.name }}</a></td>
+          <td>{{ c.phone or '—' }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td>{{ c.orders }}</td>
+          <td class="fw-semibold">{{ c.spent|inr }}</td>
+          <td>
+            <a href="{{ url_for('partners.edit_customer', cid=c._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{{ url_for('partners.customer_detail', cid=c._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('people', 'No customers yet', 'Add customers to track their purchases and loyalty.', url_for('partners.add_customer'), 'Add Customer') }}{% endif %}
+</div>
+{% endblock %}

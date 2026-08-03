@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Reorder Suggestions{% endblock %}
+{% block content %}
+{% call page_header('Reorder Suggestions', 'Products that need restocking soon') %}
+  <a href="{{ url_for('purchases.new_purchase') }}" class="btn btn-primary"><i class="bi bi-bag-plus me-1"></i>New Purchase</a>
+{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search…', 'roTable', 'reorder.csv') }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table" id="roTable" data-enhance data-page-size="12">
+      <thead><tr><th>Product</th><th>Current Stock</th><th>Avg Weekly Sales</th><th>Days of Stock Left</th><th>Suggested Order Qty</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('inventory.product_detail', pid=r.product._id) }}" class="text-decoration-none fw-medium">{{ r.product.name }}</a></td>
+          <td><span class="badge {{ 'bg-soft-danger' if r.product.stock <= 0 else 'bg-soft-warning' }}">{{ r.product.stock }}</span></td>
+          <td>{{ r.avg_weekly }}</td>
+          <td>{% if r.days_left is not none %}{{ r.days_left }} days{% else %}—{% endif %}</td>
+          <td class="fw-semibold text-primary">{{ r.suggested_qty }} units</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('check-circle', 'Nothing to reorder', 'All products have healthy stock levels.') }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ 'Edit Supplier' if supplier else 'Add Supplier' }}{% endblock %}
+{% block content %}
+{% call page_header('Edit Supplier' if supplier else 'Add Supplier') %}
+  <a href="{{ url_for('partners.suppliers') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+{% endcall %}
+<div class="card" style="max-width:640px">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <div class="col-12"><label class="form-label">Name *</label>
+        <input name="name" class="form-control" required value="{{ supplier.name if supplier else '' }}"></div>
+      <div class="col-md-6"><label class="form-label">Phone</label>
+        <input name="phone" class="form-control" value="{{ supplier.phone if supplier else '' }}"></div>
+      <div class="col-md-6"><label class="form-label">Email</label>
+        <input name="email" type="email" class="form-control" value="{{ supplier.email if supplier else '' }}"></div>
+      <div class="col-12"><label class="form-label">Address</label>
+        <textarea name="address" class="form-control" rows="2">{{ supplier.address if supplier else '' }}</textarea></div>
+      <div class="col-12"><button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

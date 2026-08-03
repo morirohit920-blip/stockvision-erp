@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty %}
+{% block title %}{{ supplier.name }}{% endblock %}
+{% block content %}
+{% call page_header(supplier.name, 'Supplier profile & performance') %}
+  <a href="{{ url_for('partners.edit_supplier', sid=supplier._id) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+  <a href="{{ url_for('partners.suppliers') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+{% endcall %}
+
+<div class="row g-3 mb-3">
+  {% set stats = [
+    ('Supplier Score', score ~ '/100', 'star', 'warning'),
+    ('Delivery Performance', delivery_rate ~ '%', 'truck', 'success'),
+    ('Purchase Orders', order_count, 'bag-check', 'info'),
+    ('Total Purchases', total_spent|inr, 'currency-rupee', 'primary'),
+  ] %}
+  {% for label, value, icon, color in stats %}
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body d-flex align-items-center gap-3">
+      <div class="kpi-icon bg-{{ color }} bg-opacity-10 text-{{ color }}"><i class="bi bi-{{ icon }}"></i></div>
+      <div><div class="kpi-value fs-5">{{ value }}</div><div class="kpi-label">{{ label }}</div></div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-person-vcard me-2 text-primary"></i>Contact Info</div>
+      <div class="card-body small">
+        <p class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{ supplier.phone or 'No phone' }}</p>
+        <p class="mb-2"><i class="bi bi-envelope me-2 text-muted"></i>{{ supplier.email or 'No email' }}</p>
+        <p class="mb-0"><i class="bi bi-geo-alt me-2 text-muted"></i>{{ supplier.address or 'No address' }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-primary"></i>Purchase History</div>
+      <div class="card-body p-0">
+        {% if purchases %}
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Date</th><th>Items</th><th>Status</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for p in purchases %}
+            <tr>
+              <td>{{ p.date.strftime('%d %b %Y') if p.date else '—' }}</td>
+              <td>{{ p['items']|length }}</td>
+              <td>
+                {% if p.status == 'received' %}<span class="badge bg-soft-success">Received</span>
+                {% else %}<span class="badge bg-soft-warning">Pending</span>{% endif %}
+              </td>
+              <td class="fw-semibold">{{ p.total|inr }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}{{ empty('bag-x', 'No purchases yet', 'Purchases from this supplier will appear here.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

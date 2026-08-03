@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Dead Stock{% endblock %}
+{% block content %}
+{% call page_header('Dead Stock', 'Products with no sales in the last 12 weeks') %}{% endcall %}
+
+{% if rows %}
+<div class="card glass mb-3"><div class="card-body d-flex align-items-center gap-3 py-3">
+  <i class="bi bi-exclamation-octagon fs-3"></i>
+  <div>
+    <div class="fw-semibold">Capital locked in dead stock: {{ total_value|inr }}</div>
+    <div class="small">Consider discounts, bundles, or returns to free this capital.</div>
+  </div>
+</div></div>
+{% endif %}
+
+<div class="card">
+  {{ table_toolbar('Search…', 'dsTable', 'dead_stock.csv') }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table" id="dsTable" data-enhance data-page-size="12">
+      <thead><tr><th>Product</th><th>Category</th><th>Idle Stock</th><th>Cost Price</th><th>Locked Value</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('inventory.product_detail', pid=r.product._id) }}" class="text-decoration-none fw-medium">{{ r.product.name }}</a></td>
+          <td>{{ r.product.category or '—' }}</td>
+          <td>{{ r.product.stock }}</td>
+          <td>{{ r.product.cost_price|inr }}</td>
+          <td class="fw-semibold text-danger">{{ r.value|inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('check-circle', 'No dead stock', 'Every product in stock has recent sales.') }}{% endif %}
+</div>
+{% endblock %}

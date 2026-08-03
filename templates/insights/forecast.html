@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Demand Forecast{% endblock %}
+{% block content %}
+{% call page_header('Demand Forecast', 'Projected demand based on 12-week sales trends') %}{% endcall %}
+
+{% if top %}
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Weekly Sales — Top Products</div>
+  <div class="card-body"><canvas id="forecastChart" height="100"></canvas></div>
+</div>
+{% endif %}
+
+<div class="card">
+  {{ table_toolbar('Search products…', 'fcTable', 'forecast.csv') }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table" id="fcTable" data-enhance data-page-size="12">
+      <thead><tr><th>Product</th><th>Avg Weekly Sales</th><th>Trend</th><th>4-Week Forecast</th><th>Current Stock</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('inventory.product_detail', pid=r.product._id) }}" class="text-decoration-none fw-medium">{{ r.product.name }}</a></td>
+          <td>{{ r.avg_weekly }}</td>
+          <td>
+            {% if r.trend > 5 %}<span class="trend-up"><i class="bi bi-arrow-up-right"></i> +{{ r.trend }}%</span>
+            {% elif r.trend < -5 %}<span class="trend-down"><i class="bi bi-arrow-down-right"></i> {{ r.trend }}%</span>
+            {% else %}<span class="text-muted">Stable</span>{% endif %}
+          </td>
+          <td class="fw-semibold">{{ r.forecast_4w }} units</td>
+          <td>{{ r.product.stock }}</td>
+          <td>
+            {% if r.product.stock < r.forecast_4w %}<span class="badge bg-soft-danger">Stock short</span>
+            {% else %}<span class="badge bg-soft-success">Covered</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('graph-up', 'Not enough data', 'Forecasts appear after some sales are recorded.') }}{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if top %}
+<script>
+new Chart(document.getElementById('forecastChart'), {
+  type: 'line',
+  data: {
+    labels: {{ week_labels|tojson }},
+    datasets: [
+      {% for r in top %}
+      { label: {{ r.product.name|tojson }}, data: {{ r.series|tojson }},
+        borderColor: SV_COLORS[{{ loop.index0 }} % SV_COLORS.length], tension: .35, pointRadius: 2 },
+      {% endfor %}
+    ]
+  },
+  options: { scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endif %}
+{% endblock %}

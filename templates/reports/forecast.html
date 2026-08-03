@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Forecast Report{% endblock %}
+{% block content %}
+{% call page_header('Forecast Report', 'Projected demand for the next 4 weeks') %}
+  <a href="?export=csv" class="btn btn-outline-primary"><i class="bi bi-file-earmark-excel me-1"></i>Excel (CSV)</a>
+  <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-file-earmark-pdf me-1"></i>PDF / Print</button>
+{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search…', 'repTable', 'forecast_report.csv') }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table" id="repTable" data-enhance data-page-size="15">
+      <thead><tr><th>Product</th><th>Avg Weekly Sales</th><th>4-Week Forecast</th><th>Current Stock</th><th>Coverage</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.product.name }}</td>
+          <td>{{ r.avg_weekly }}</td>
+          <td class="fw-semibold">{{ r.forecast_4w }} units</td>
+          <td>{{ r.stock }}</td>
+          <td>{% if r.stock >= r.forecast_4w %}<span class="badge bg-soft-success">Sufficient</span>{% else %}<span class="badge bg-soft-danger">Short by {{ r.forecast_4w - r.stock }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('graph-up', 'Not enough data', 'Forecasts appear after sales are recorded.') }}{% endif %}
+</div>
+{% endblock %}

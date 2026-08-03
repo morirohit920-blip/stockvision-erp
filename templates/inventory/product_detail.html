@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+{% call page_header(product.name, product.category ~ (' · ' ~ product.brand if product.brand else '')) %}
+  <a href="{{ url_for('inventory.edit_product', pid=product._id) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+  <a href="{{ url_for('inventory.products') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+{% endcall %}
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-body text-center">
+      {% if product.image_url %}
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="img-fluid mb-3" style="max-height:180px;border-radius:14px">
+      {% else %}
+      <div class="empty-state py-4"><i class="bi bi-image"></i><p class="small mt-2 mb-0">No image</p></div>
+      {% endif %}
+      <h5 class="mb-1">{{ product.name }}</h5>
+      <div class="text-muted small mb-2">SKU: {{ product.sku or '—' }}</div>
+      <span class="badge bg-soft-primary">{{ product.category or 'Uncategorized' }}</span>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="row g-3">
+      {% set stats = [
+        ('Current Stock', product.stock, 'boxes', 'primary'),
+        ('Total Sold (12w)', total_sold, 'cart-check', 'success'),
+        ('Avg Weekly Sales', avg_weekly, 'graph-up', 'info'),
+        ('Weeks of Cover', weeks_left if weeks_left is not none else '∞', 'hourglass-split', 'warning'),
+        ('Cost Price', product.cost_price|inr, 'tag', 'secondary'),
+        ('Selling Price', product.sell_price|inr, 'currency-rupee', 'success'),
+      ] %}
+      {% for label, value, icon, color in stats %}
+      <div class="col-6 col-md-4">
+        <div class="card kpi-card h-100"><div class="card-body">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="kpi-icon bg-{{ color }} bg-opacity-10 text-{{ color }}" style="width:36px;height:36px;font-size:1rem"><i class="bi bi-{{ icon }}"></i></div>
+            <div class="kpi-label">{{ label }}</div>
+          </div>
+          <div class="kpi-value fs-5">{{ value }}</div>
+        </div></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card mt-3"><div class="card-body py-3 d-flex align-items-center gap-2">
+      <i class="bi bi-stars text-primary"></i>
+      <span class="small">
+        <strong>Forecast:</strong>
+        {% if avg_weekly > 0 %}
+          Expected demand next 4 weeks ≈ <strong>{{ (avg_weekly * 4)|round|int }} units</strong>.
+          {% if weeks_left is not none and weeks_left < 4 %}Stock may run out in about {{ weeks_left }} weeks — consider reordering.
+          {% else %}Stock levels look sufficient for the coming month.{% endif %}
+        {% else %}No recent sales — monitor for dead stock risk.{% endif %}
+      </span>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-primary"></i>Sales History</div>
+      <div class="card-body p-0">
+        {% if history %}
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Qty</th><th>Price</th></tr></thead>
+          <tbody>
+            {% for h in history %}
+            <tr>
+              <td>{{ h.date.strftime('%d %b %Y') if h.date else '—' }}</td>
+              <td>{{ h.invoice }}</td><td>{{ h.customer }}</td>
+              <td>{{ h.qty }}</td><td>{{ h.price|inr }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}{{ empty('cart-x', 'No sales yet', 'This product has not been sold.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-arrow-left-right me-2 text-warning"></i>Inventory Timeline</div>
+      <div class="card-body p-0">
+        {% if movements %}
+        <ul class="list-group list-group-flush">
+          {% for m in movements %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <i class="bi bi-arrow-{{ 'down-circle text-success' if m.type == 'in' else 'up-circle text-danger' }} me-2"></i>
+              <span class="small">{{ m.reason }} · {{ m.date.strftime('%d %b %Y') if m.date else '' }}</span>
+            </div>
+            <span class="badge {{ 'bg-soft-success' if m.type == 'in' else 'bg-soft-danger' }}">
+              {{ '+' if m.type == 'in' else '−' }}{{ m.qty }}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}{{ empty('arrow-left-right', 'No movements', 'Stock movements will appear here.') }}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

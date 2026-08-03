@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty %}
+{% block title %}Seasonal Trends{% endblock %}
+{% block content %}
+{% call page_header('Seasonal Trends', 'Monthly revenue pattern') %}{% endcall %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-calendar3 me-2 text-primary"></i>Revenue by Month</span>
+    {% if peak %}<span class="badge bg-soft-primary">Peak month: {{ peak }}</span>{% endif %}
+  </div>
+  <div class="card-body">
+    {% if values|sum > 0 %}
+    <canvas id="seasonChart" height="110"></canvas>
+    {% else %}{{ empty('calendar3', 'No data yet', 'Seasonal trends appear once sales are recorded.') }}{% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('seasonChart'), {
+  type: 'bar',
+  data: { labels: {{ labels|tojson }},
+    datasets: [{ label: 'Revenue', data: {{ values|tojson }},
+      backgroundColor: 'rgba(249,115,22,.75)', borderRadius: 8 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

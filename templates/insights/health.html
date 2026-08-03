@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Inventory Health{% endblock %}
+{% block content %}
+{% call page_header('Inventory Health', 'Overall health of your inventory') %}{% endcall %}
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-body text-center py-4">
+      <canvas id="healthRing" class="health-ring mx-auto"></canvas>
+      <div class="kpi-value mt-3">{{ score }}/100</div>
+      <div class="kpi-label">Inventory Health Score</div>
+      <div class="small text-muted mt-2">
+        {% if score >= 80 %}Excellent — inventory is well balanced.
+        {% elif score >= 60 %}Good — a few items need attention.
+        {% else %}Needs attention — review low & dead stock.{% endif %}
+      </div>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="row g-3">
+      {% set stats = [
+        ('Healthy Products', healthy, 'check-circle', 'success'),
+        ('Low Stock', low, 'exclamation-triangle', 'warning'),
+        ('Out of Stock', out, 'x-octagon', 'danger'),
+        ('Dead Stock', dead, 'archive', 'secondary'),
+      ] %}
+      {% for label, value, icon, color in stats %}
+      <div class="col-6">
+        <div class="card kpi-card h-100"><div class="card-body d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-{{ color }} bg-opacity-10 text-{{ color }}"><i class="bi bi-{{ icon }}"></i></div>
+          <div><div class="kpi-value">{{ value }}</div><div class="kpi-label">{{ label }} <span class="text-muted">/ {{ total }}</span></div></div>
+        </div></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card mt-3"><div class="card-body">
+      <h6><i class="bi bi-lightbulb me-2 text-warning"></i>Recommendations</h6>
+      <ul class="small mb-0">
+        {% if low %}<li>Restock the {{ low }} low-stock product(s) — see <a href="{{ url_for('insights.reorder') }}">Reorder Suggestions</a>.</li>{% endif %}
+        {% if dead %}<li>Clear the {{ dead }} dead-stock product(s) — see <a href="{{ url_for('insights.dead_stock') }}">Dead Stock</a>.</li>{% endif %}
+        {% if out %}<li>{{ out }} product(s) are out of stock and losing potential sales.</li>{% endif %}
+        {% if not low and not dead and not out %}<li>Inventory is in great shape. Keep it up!</li>{% endif %}
+      </ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('healthRing'), {
+  type: 'doughnut',
+  data: { datasets: [{ data: [{{ score }}, {{ 100 - score }}],
+    backgroundColor: ['#F97316', 'rgba(107,114,128,.15)'], borderWidth: 0 }] },
+  options: { cutout: '75%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Overstock{% endblock %}
+{% block content %}
+{% call page_header('Overstock', 'Products with more than 12 weeks of stock cover') %}{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search…', 'osTable', 'overstock.csv') }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table" id="osTable" data-enhance data-page-size="12">
+      <thead><tr><th>Product</th><th>Stock</th><th>Avg Weekly Sales</th><th>Weeks of Cover</th><th>Locked Value</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('inventory.product_detail', pid=r.product._id) }}" class="text-decoration-none fw-medium">{{ r.product.name }}</a></td>
+          <td>{{ r.product.stock }}</td>
+          <td>{{ r.avg_weekly }}</td>
+          <td>{% if r.weeks_cover is not none %}<span class="badge bg-soft-warning">{{ r.weeks_cover }} weeks</span>{% else %}<span class="badge bg-soft-danger">No sales</span>{% endif %}</td>
+          <td class="fw-semibold">{{ r.excess_value|inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('check-circle', 'No overstock', 'Stock levels are aligned with demand.') }}{% endif %}
+</div>
+{% endblock %}

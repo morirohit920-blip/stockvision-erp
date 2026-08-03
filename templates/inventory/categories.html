@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+{% call page_header('Categories', 'Inventory grouped by category') %}{% endcall %}
+{% if categories %}
+<div class="row g-3">
+  {% for c in categories %}
+  <div class="col-md-4 col-xl-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="kpi-icon bg-primary bg-opacity-10 text-primary" style="width:38px;height:38px;font-size:1rem"><i class="bi bi-tags"></i></div>
+        <h6 class="mb-0">{{ c._id or 'Uncategorized' }}</h6>
+      </div>
+      <div class="small text-muted">{{ c.count }} products · {{ c.stock }} units</div>
+      <div class="fw-semibold mt-1">{{ c.value|inr }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">{{ empty('tags', 'No categories', 'Categories appear when you add products.', url_for('inventory.add_product'), 'Add Product') }}</div>
+{% endif %}
+{% endblock %}

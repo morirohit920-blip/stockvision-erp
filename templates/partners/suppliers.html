@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, table_toolbar, table_footer, empty %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+{% call page_header('Suppliers', suppliers|length ~ ' suppliers') %}
+  <a href="{{ url_for('partners.add_supplier') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Supplier</a>
+{% endcall %}
+<div class="card">
+  {{ table_toolbar('Search suppliers…', 'supTable', 'suppliers.csv') }}
+  {% if suppliers %}
+  <div class="table-wrap">
+    <table class="table" id="supTable" data-enhance data-page-size="12">
+      <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Purchase Orders</th><th>Total Purchases</th><th data-nosort>Actions</th></tr></thead>
+      <tbody>
+        {% for s in suppliers %}
+        <tr>
+          <td><a href="{{ url_for('partners.supplier_detail', sid=s._id) }}" class="text-decoration-none fw-medium">{{ s.name }}</a></td>
+          <td>{{ s.phone or '—' }}</td>
+          <td>{{ s.email or '—' }}</td>
+          <td>{{ s.orders }}</td>
+          <td class="fw-semibold">{{ s.spent|inr }}</td>
+          <td>
+            <a href="{{ url_for('partners.edit_supplier', sid=s._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{{ url_for('partners.supplier_detail', sid=s._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ table_footer() }}
+  {% else %}{{ empty('truck', 'No suppliers yet', 'Add suppliers to manage purchases.', url_for('partners.add_supplier'), 'Add Supplier') }}{% endif %}
+</div>
+{% endblock %}
